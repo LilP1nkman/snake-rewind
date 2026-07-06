@@ -2,11 +2,12 @@
 
 #include <QKeyEvent>
 #include <QPainter>
+#include <QPainterPath>
 
 namespace snake_rewind {
 
 GameWidget::GameWidget(GameModel& model, QWidget* parent)
-    : QWidget(parent), model_(model) {
+    : QWidget(parent), model_(model), snakeTexture_(":/images/snake.jpg") {
     setFocusPolicy(Qt::StrongFocus);
     setMinimumSize(560, 460);
     connect(&model_, &GameModel::changed, this, qOverload<>(&GameWidget::update));
@@ -39,8 +40,20 @@ void GameWidget::paintEvent(QPaintEvent* event) {
     painter.drawEllipse(cellRect(model_.food()));
 
     for (int index = model_.snake().size() - 1; index >= 0; --index) {
-        painter.setBrush(index == 0 ? QColor("#80ed99") : QColor("#38b000"));
-        painter.drawRoundedRect(cellRect(model_.snake().at(index)), 4, 4);
+        const QRectF target = cellRect(model_.snake().at(index));
+        QPainterPath clipPath;
+        clipPath.addRoundedRect(target, 5, 5);
+
+        painter.save();
+        painter.setClipPath(clipPath);
+        painter.drawPixmap(target, snakeTexture_, snakeTexture_.rect());
+        painter.restore();
+
+        // 用亮色边框突出蛇头，避免照片纹理影响方向辨识。
+        painter.setBrush(Qt::NoBrush);
+        painter.setPen(QPen(index == 0 ? QColor("#80ed99") : QColor(255, 255, 255, 80),
+                            index == 0 ? 3 : 1));
+        painter.drawRoundedRect(target, 5, 5);
     }
 
     if (model_.state() != GameModel::State::Running) {

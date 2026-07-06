@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/images">
+        <file alias="snake.jpg">微信图片_20260706170848_5_79.jpg</file>
+    </qresource>
+</RCC>

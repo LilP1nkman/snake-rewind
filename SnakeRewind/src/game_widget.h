@@ -3,6 +3,7 @@
 #include "game_model.h"
 
 #include <QWidget>
+#include <QPixmap>
 
 namespace snake_rewind {
 
@@ -18,6 +19,7 @@ protected:
 
 private:
     GameModel& model_;
+    QPixmap snakeTexture_;
 };
 
 }  // namespace snake_rewind

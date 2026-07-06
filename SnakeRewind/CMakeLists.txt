@@ -21,6 +21,7 @@ add_executable(SnakeRewind WIN32
     src/game_widget.h
     src/main_window.cpp
     src/main_window.h
+    src/resources.qrc
 )
 
 target_link_libraries(SnakeRewind PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
