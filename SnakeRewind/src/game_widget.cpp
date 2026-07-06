@@ -35,23 +35,44 @@ void GameWidget::paintEvent(QPaintEvent* event) {
                       cellWidth - 4, cellHeight - 4);
     };
 
+    // 食物绘制成小鱼：椭圆身体、三角尾巴和眼睛。
+    const QRectF foodRect = cellRect(model_.food());
+    const QRectF fishBody(foodRect.left() + foodRect.width() * 0.12,
+                          foodRect.top() + foodRect.height() * 0.22,
+                          foodRect.width() * 0.62,
+                          foodRect.height() * 0.56);
+    QPainterPath fishPath;
+    fishPath.addEllipse(fishBody);
+    fishPath.moveTo(foodRect.right(), foodRect.top() + foodRect.height() * 0.18);
+    fishPath.lineTo(foodRect.left() + foodRect.width() * 0.68, foodRect.center().y());
+    fishPath.lineTo(foodRect.right(), foodRect.bottom() - foodRect.height() * 0.18);
+    fishPath.closeSubpath();
+    painter.setPen(QPen(QColor("#f77f00"), 1));
+    painter.setBrush(QColor("#fcbf49"));
+    painter.drawPath(fishPath);
     painter.setPen(Qt::NoPen);
-    painter.setBrush(QColor("#ef233c"));
-    painter.drawEllipse(cellRect(model_.food()));
+    painter.setBrush(QColor("#14213d"));
+    painter.drawEllipse(QPointF(fishBody.left() + fishBody.width() * 0.22,
+                                fishBody.top() + fishBody.height() * 0.35), 1.8, 1.8);
 
     for (int index = model_.snake().size() - 1; index >= 0; --index) {
         const QRectF target = cellRect(model_.snake().at(index));
-        QPainterPath clipPath;
-        clipPath.addRoundedRect(target, 5, 5);
+        if (index == 0) {
+            QPainterPath clipPath;
+            clipPath.addRoundedRect(target, 5, 5);
+            painter.save();
+            painter.setClipPath(clipPath);
+            painter.drawPixmap(target, snakeTexture_, snakeTexture_.rect());
+            painter.restore();
+        } else {
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor("#8d99ae"));
+            painter.drawRoundedRect(target, 5, 5);
+        }
 
-        painter.save();
-        painter.setClipPath(clipPath);
-        painter.drawPixmap(target, snakeTexture_, snakeTexture_.rect());
-        painter.restore();
-
-        // 用亮色边框突出蛇头，避免照片纹理影响方向辨识。
+        // 用亮色边框突出猫咪蛇头，蛇身使用柔和的灰色描边。
         painter.setBrush(Qt::NoBrush);
-        painter.setPen(QPen(index == 0 ? QColor("#80ed99") : QColor(255, 255, 255, 80),
+        painter.setPen(QPen(index == 0 ? QColor("#80ed99") : QColor("#c8d0dc"),
                             index == 0 ? 3 : 1));
         painter.drawRoundedRect(target, 5, 5);
     }
