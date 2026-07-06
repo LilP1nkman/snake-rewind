@@ -1,0 +1,71 @@
+#include "game_widget.h"
+
+#include <QKeyEvent>
+#include <QPainter>
+
+namespace snake_rewind {
+
+GameWidget::GameWidget(GameModel& model, QWidget* parent)
+    : QWidget(parent), model_(model) {
+    setFocusPolicy(Qt::StrongFocus);
+    setMinimumSize(560, 460);
+    connect(&model_, &GameModel::changed, this, qOverload<>(&GameWidget::update));
+}
+
+void GameWidget::paintEvent(QPaintEvent* event) {
+    Q_UNUSED(event)
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.fillRect(rect(), QColor("#14213d"));
+
+    const qreal cellWidth = static_cast<qreal>(width()) / GameModel::columns();
+    const qreal cellHeight = static_cast<qreal>(height()) / GameModel::rows();
+
+    painter.setPen(QPen(QColor(255, 255, 255, 18), 1));
+    for (int x = 1; x < GameModel::columns(); ++x) {
+        painter.drawLine(QPointF(x * cellWidth, 0), QPointF(x * cellWidth, height()));
+    }
+    for (int y = 1; y < GameModel::rows(); ++y) {
+        painter.drawLine(QPointF(0, y * cellHeight), QPointF(width(), y * cellHeight));
+    }
+
+    const auto cellRect = [cellWidth, cellHeight](const QPoint& point) {
+        return QRectF(point.x() * cellWidth + 2, point.y() * cellHeight + 2,
+                      cellWidth - 4, cellHeight - 4);
+    };
+
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QColor("#ef233c"));
+    painter.drawEllipse(cellRect(model_.food()));
+
+    for (int index = model_.snake().size() - 1; index >= 0; --index) {
+        painter.setBrush(index == 0 ? QColor("#80ed99") : QColor("#38b000"));
+        painter.drawRoundedRect(cellRect(model_.snake().at(index)), 4, 4);
+    }
+
+    if (model_.state() != GameModel::State::Running) {
+        painter.fillRect(rect(), QColor(0, 0, 0, 115));
+        painter.setPen(Qt::white);
+        QFont font = painter.font();
+        font.setBold(true);
+        font.setPointSize(24);
+        painter.setFont(font);
+        QString text = tr("点击开始");
+        if (model_.state() == GameModel::State::Paused) text = tr("已暂停");
+        if (model_.state() == GameModel::State::GameOver) text = tr("游戏结束");
+        painter.drawText(rect(), Qt::AlignCenter, text);
+    }
+}
+
+void GameWidget::keyPressEvent(QKeyEvent* event) {
+    switch (event->key()) {
+    case Qt::Key_Up:    model_.setDirection(GameModel::Direction::Up); break;
+    case Qt::Key_Down:  model_.setDirection(GameModel::Direction::Down); break;
+    case Qt::Key_Left:  model_.setDirection(GameModel::Direction::Left); break;
+    case Qt::Key_Right: model_.setDirection(GameModel::Direction::Right); break;
+    default: QWidget::keyPressEvent(event); return;
+    }
+    event->accept();
+}
+
+}  // namespace snake_rewind
