@@ -13,7 +13,7 @@ set(CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin")
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 
-add_executable(SnakeRewind
+add_executable(SnakeRewind WIN32
     src/main.cpp
     src/game_model.cpp
     src/game_model.h
